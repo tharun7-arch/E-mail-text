@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Text Cleaner - Professional Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Dark Mode Toggle -->
+        <header class="header-with-toggle">
+            <div class="header-content">
+                <h1>✉️ Email Text Cleaner</h1>
+                <p>Professional email text cleaning and analysis tool</p>
+            </div>
+            <button id="darkModeToggle" class="dark-mode-toggle" title="Toggle Dark Mode">🌙</button>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-grid">
+            <!-- Input Section -->
+            <div class="card">
+                <h2 class="card-title">Input</h2>
+                
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="textInput-tab">✍️ Text</button>
+                    <button class="tab-btn" data-tab="fileInput-tab">📁 Upload File</button>
+                    <button class="tab-btn" data-tab="gmailInput-tab">📧 Gmail</button>
+                </div>
+
+                <!-- Text Input Tab -->
+                <div id="textInput-tab" class="tab-content active">
+                    <textarea 
+                        id="textInput" 
+                        placeholder="Email Cleaner - Paste your email text here...&#10;&#10;Remove headers, URLs, email addresses & unwanted content instantly!"
+                    ></textarea>
+                </div>
+
+                <!-- File Input Tab -->
+                <div id="fileInput-tab" class="tab-content">
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <p>Drop your file here or click to browse</p>
+                        <small>Supported formats: .txt, .eml, .msg (text only)</small>
+                    </div>
+                    <input type="file" id="fileInput" accept=".txt,.eml,.msg">
+                </div>
+
+                <!-- Gmail Tab -->
+                <div id="gmailInput-tab" class="tab-content">
+                    <div class="gmail-section">
+                        <div id="gmailNotLoggedIn">
+                            <p style="text-align: center; margin-bottom: 20px; color: var(--text-color);">
+                                Sample Gmail emails for testing and cleaning
+                            </p>
+                            <button class="button button-primary" id="gmailLoginBtn" style="width: 100%;">
+                                📧 Load Sample Emails
+                            </button>
+                        </div>
+                        
+                        <div id="gmailLoggedIn" style="display: none;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                                <h3 style="margin: 0; color: var(--text-color);">📧 Sample Gmail Emails</h3>
+                                <button class="button button-outline" id="gmailLogoutBtn">Clear</button>
+                            </div>
+                            
+                            <button class="button button-primary" id="gmailFetchBtn" style="width: 100%; margin-bottom: 20px; display: none;">
+                                📬 Fetch Latest 10 Emails
+                            </button>
+                            
+                            <div id="gmailEmailsList" style="display: none;">
+                                <div id="gmailEmails"></div>
+                            </div>
+                            
+                            <div id="gmailLoading" style="display: none; text-align: center; padding: 20px; color: var(--text-color);">
+                                <div class="spinner"></div>
+                                <p>Loading emails...</p>
+                            </div>
+                            
+                            <div id="gmailError" style="display: none; padding: 15px; background: #fee2e2; color: #991b1b; border-radius: 8px; margin-top: 15px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cleaning Options Section -->
+            <div class="card">
+                <h2 class="card-title">🧹 Cleaning Options</h2>
+
+                <div class="options-group">
+                    <h3 class="options-header">Core Cleaning Features</h3>
+                    <div class="option">
+                        <input type="checkbox" id="removeHeaders" checked>
+                        <label for="removeHeaders">
+                            Remove Email Headers
+                            <small>(From, To, Subject, Date)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="removeUrls" checked>
+                        <label for="removeUrls">
+                            Remove URLs
+                            <small>(http://, https://, ftp://)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="removeEmails" checked>
+                        <label for="removeEmails">
+                            Remove Email Addresses
+                            <small>(user@domain.com format)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="normalizeWhitespace" checked>
+                        <label for="normalizeWhitespace">
+                            Normalize Whitespace
+                            <small>(Remove extra spaces and lines)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="removeSpecialChars">
+                        <label for="removeSpecialChars">
+                            Remove Special Characters
+                            <small>(Keep only letters, numbers, punctuation)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="removeHtmlTags">
+                        <label for="removeHtmlTags">
+                            Remove HTML Tags
+                            <small>(Remove <br>, <p>, etc.)</small>
+                        </label>
+                    </div>
+
+                    <div class="option">
+                        <input type="checkbox" id="removeDuplicates">
+                        <label for="removeDuplicates">
+                            Remove Duplicate Lines
+                            <small>(Keep only unique lines)</small>
+                        </label>
+                    </div>
+
+                    <h3 class="options-header">Text Conversion</h3>
+                    <div class="option">
+                        <label for="convertCase">Convert Case:</label>
+                        <select id="convertCase">
+                            <option value="">No Conversion</option>
+                            <option value="lowercase">Lowercase</option>
+                            <option value="uppercase">UPPERCASE</option>
+                            <option value="titlecase">Title Case</option>
+                            <option value="sentencecase">Sentence case</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="button button-primary" id="cleanBtn">✨ Clean Text</button>
+                    <button class="button button-outline" id="clearBtn">🔄 Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="results-section" style="display: none;">
+            <h2 class="section-title">📊 Results & Analysis</h2>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="originalLength">0</h3>
+                    <p>Original Characters</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="cleanedLength">0</h3>
+                    <p>Cleaned Characters</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="reductionPercent">0%</h3>
+                    <p>Reduction</p>
+                </div>
+            </div>
+
+            <!-- Tabs for Results -->
+            <div class="result-tabs">
+                <button class="result-tab-btn active" data-result-tab="cleaned-text-tab">📝 Cleaned Text</button>
+                <button class="result-tab-btn" data-result-tab="analysis-tab">📈 Analysis</button>
+                <button class="result-tab-btn" data-result-tab="sentiment-tab">😊 Sentiment</button>
+                <button class="result-tab-btn" data-result-tab="spam-tab">🚨 Spam Detection</button>
+            </div>
+
+            <!-- Cleaned Text Tab -->
+            <div id="cleaned-text-tab" class="result-tab-content active">
+                <label style="display: block; margin-bottom: 10px; font-weight: 600; color: var(--text-color);">
+                    Cleaned Text
+                </label>
+                <textarea 
+                    id="resultArea" 
+                    readonly
+                    style="background: var(--card-bg); color: var(--text-color);"
+                ></textarea>
+
+                <!-- Search Feature -->
+                <div style="margin-top: 15px; margin-bottom: 15px;">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="🔍 Search in cleaned text..."
+                        class="search-input"
+                    >
+                    <small id="searchResults" style="color: var(--text-color);"></small>
+                </div>
+
+                <div class="button-group">
+                    <button class="button button-secondary" id="downloadTxtBtn">
+                        📥 Download as TXT
+                    </button>
+                    <button class="button button-secondary" id="downloadPdfBtn">
+                        📄 Download as PDF
+                    </button>
+                    <button class="button button-outline" onclick="copyToClipboard()">
+                        📋 Copy to Clipboard
+                    </button>
+                    <button class="button button-outline" id="voiceReadBtn">
+                        🔊 Voice Reading
+                    </button>
+                </div>
+            </div>
+
+            <!-- Analysis Tab -->
+            <div id="analysis-tab" class="result-tab-content">
+                <h3>Word Count & Keywords</h3>
+                <div id="analysisResults" class="analysis-box">
+                    <div id="wordCountStats"></div>
+                    <div style="margin-top: 20px;">
+                        <h4>📊 Top Keywords</h4>
+                        <div id="keywordsDisplay" class="keywords-box"></div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <h4>⭐ Important Sentences</h4>
+                        <div id="importantSentencesDisplay" class="important-sentences-box"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sentiment Tab -->
+            <div id="sentiment-tab" class="result-tab-content">
+                <h3>Sentiment Analysis</h3>
+                <div id="sentimentResults" class="analysis-box">
+                    <div id="sentimentDisplay"></div>
+                </div>
+            </div>
+
+            <!-- Spam Detection Tab -->
+            <div id="spam-tab" class="result-tab-content">
+                <h3>Spam Detection Results</h3>
+                <div id="spamResults" class="analysis-box">
+                    <div id="spamDisplay"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2026 Email Text Cleaner | Advanced Email Processing & Analysis Tool</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        function copyToClipboard() {
+            const text = document.getElementById('resultArea').value;
+            if (!text) {
+                alert('No text to copy!');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy to clipboard');
+            });
+        }
+    </script>
+</body>
+</html>

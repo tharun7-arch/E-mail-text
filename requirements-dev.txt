@@ -1,0 +1,11 @@
+# Python version: 3.8 or higher
+
+# Python runtime requirements
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# Optional: For production deployment
+# gunicorn==21.2.0
+
+# Optional: For environment variable management
+# python-dotenv==1.0.0
